@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Untuk Nadira Azzahra 🤍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Jost:wght@100;200;300;400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+   <!-- ── AUDIO ── -->
+  <audio id="aud" loop>
+  <source src="aset/mitski-my-love-mine-all-mine.mp3" type="audio/mpeg">
+</audio>
+
+<button onclick="document.getElementById('aud').play()">▶ Play Music</button>
+
+  <!-- ── CURSOR ── -->
+  <div id="cdot"  aria-hidden="true"></div>
+  <div id="cring" aria-hidden="true"></div>
+
+  <!-- ── GRAIN OVERLAY ── -->
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- ── BOKEH CANVAS ── -->
+  <canvas id="bokeh" aria-hidden="true"></canvas>
+
+  <!-- ── SCROLL PROGRESS ── -->
+  <div id="bar" role="progressbar" aria-hidden="true"></div>
+
+  <!-- ── MUSIC TOGGLE ── -->
+  <button id="mbtn" aria-label="Toggle background music">
+    <div class="mbars" aria-hidden="true">
+      <div class="mbar"></div>
+      <div class="mbar"></div>
+      <div class="mbar"></div>
+      <div class="mbar"></div>
+    </div>
+  </button>
+
+  <!-- ════════════════════════════════════
+       INTRO SCREEN
+  ════════════════════════════════════ -->
+  <div id="intro" role="presentation">
+    <div class="intro-bars" id="ibars"></div>
+    <p   id="ilogo">untuk · nadira · azzahra</p>
+    <div id="inum">03</div>
+    <div id="iline"></div>
+    <p   id="isub">sebuah persembahan kecil</p>
+  </div>
+
+  <!-- ════════════════════════════════════
+       HERO
+  ════════════════════════════════════ -->
+  <section id="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <p class="eyebrow">✦ Selamat Ulang Tahun ✦</p>
+    <h1 class="hname">
+      <span class="lw"><span class="li">Nadira</span></span>
+      <span class="lw gl"><span class="li">Azzahra</span></span>
+    </h1>
+    <p class="hsub">untuk kamu yang selalu bikin aku bahagia</p>
+    <div class="scroll-hint" aria-hidden="true">
+      <span>scroll</span>
+      <div class="sline"></div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       OPENING QUOTE
+  ════════════════════════════════════ -->
+  <section id="opening">
+    <div class="sw">
+      <span class="qm reveal" aria-hidden="true">"</span>
+      <p class="qt reveal d1">
+        Kadang aku mikir, gimana ya rasanya dunia sebelum kenal kamu.
+        Kayaknya biasa aja. Tapi sekarang — setiap hal kecil jadi lebih berarti,
+        karena ada kamu di sisinya.
+      </p>
+    </div>
+  </section>
+
+  <div class="orn" aria-hidden="true">
+    <div class="ol"></div><div class="od"></div><div class="ol"></div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       TIMELINE
+  ════════════════════════════════════ -->
+  <section id="timeline">
+    <div class="sw">
+      <p class="tag reveal">Perjalanan kita</p>
+      <h2 class="sh reveal d1">Kenangan yang<br>tidak terlupakan</h2>
+
+      <div class="tll" id="tll">
+
+        <article class="ti">
+          <div class="tm"><div class="td"></div></div>
+          <div class="tc">
+            <p class="tdate">13 Juli 2024</p>
+            <h3 class="ttitle">Pertama Kali Bertemu</h3>
+            <p class="tdesc"><em>Siapapun pasti bakal ketawa kalau tau kita ketemunya di Roblox, suatu kebetulan yang paling aku syukuri hingga saat ini. Terimakasih Roblox.</em></p>
+          </div>
+          <div class="tphoto">
+            <img src="aset/roblox.jpeg" alt="Pertama kali bertemu di Roblox">
+          </div>
+        </article>
+
+        <article class="ti">
+          <div class="tm"><div class="td"></div></div>
+          <div class="tc">
+            <p class="tdate">10 Agustus 2024</p>
+            <h3 class="ttitle">First Date</h3>
+            <p class="tdesc"><em>Hari pertama kita ketemu, hari yang sudah aku nanti-nantikan. Di hari itu merupakan titik balik hidup aku, akhirnya aku menemukanmu, belahan jiwaku.</em></p>
+          </div>
+          <div class="tphoto">
+            <img src="aset/firstdate.jpeg" alt="First date">
+          </div>
+        </article>
+
+        <article class="ti">
+          <div class="tm"><div class="td"></div></div>
+          <div class="tc">
+            <p class="tdate">8 November 2024</p>
+            <h3 class="ttitle">Kamu Menjadi Milikku</h3>
+            <p class="tdesc"><em>Setelah sekian lama aku menanti, kita menghadapi LDR bahkan sebelum aku sempat meresmikan hubungan kita, tapi meski banyaknya penghalang, akhirnya kita bisa jadi pasangan yang sejati.</em></p>
+          </div>
+          <div class="tphoto">
+            <img src="aset/nembak.jpeg" alt="Hari kita jadian">
+          </div>
+        </article>
+
+        <article class="ti">
+          <div class="tm"><div class="td"></div></div>
+          <div class="tc">
+            <p class="tdate">21 Mei 2026</p>
+            <h3 class="ttitle">Ulang Tahun Nadira</h3>
+            <p class="tdesc">Dan hari ini, aku hanya ingin bilang — aku sangat bersyukur kamu ada di hidupku.</p>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="orn" aria-hidden="true">
+    <div class="ol"></div><div class="od"></div><div class="ol"></div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       GALLERY (horizontal drag)
+  ════════════════════════════════════ -->
+  <section id="gallery">
+    <div class="sw">
+      <p class="tag reveal">Foto &amp; Video</p>
+      <h2 class="sh reveal d1">Gambar yang bicara<br>seribu kata</h2>
+    </div>
+    <div class="gtwrap" id="gtwrap">
+      <div class="gt" id="gt">
+
+        <div class="gc">
+          <div class="gci">
+            <img src="aset/helpet.webp" alt="Foto bersama">
+          </div>
+        </div>
+
+        <div class="gc">
+          <div class="gci">
+            <img src="aset/firstkiss.jpeg" alt="First kiss">
+          </div>
+        </div>
+
+        <div class="gc">
+          <div class="gci">
+            <video src="aset/vid1.mp4" controls playsinline preload="metadata"></video>
+          </div>
+        </div>
+
+        <div class="gc">
+          <div class="gci">
+            <img src="aset/gemes.jpeg" alt="Gemes">
+          </div>
+        </div>
+
+        <div class="gc">
+          <div class="gci">
+            <img src="aset/gemes2.jpeg" alt="Gemes 2">
+          </div>
+        </div>
+
+        <div class="gc">
+          <div class="gci">
+            <img src="aset/bobok.jpeg" alt="Bobok">
+          </div>
+        </div>
+
+        <div class="gc">
+          <div class="gci">
+            <video src="aset/vid2.mp4" controls playsinline preload="metadata"></video>
+          </div>
+        </div>
+
+      </div>
+    </div>
+    <p class="ghint reveal">← drag untuk melihat semua →</p>
+  </section>
+
+  <div class="orn" aria-hidden="true">
+    <div class="ol"></div><div class="od"></div><div class="ol"></div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       REASONS
+  ════════════════════════════════════ -->
+  <section id="reasons">
+    <div class="sw">
+      <p class="tag reveal">Kenapa kamu spesial</p>
+      <h2 class="sh reveal d1">Alasan aku<br>sayang kamu</h2>
+      <div class="rg">
+        <div class="rc reveal d1">
+          <div class="rnum">01</div>
+          <div class="rtitle">Senyumanmu</div>
+          <div class="rdesc"><em>Saat aku lihat senyum kamu buat pertama kali, aku akhirnya setuju bahwa dunia ini sangat indah.</em></div>
+        </div>
+        <div class="rc reveal d2">
+          <div class="rnum">02</div>
+          <div class="rtitle">Suaramu</div>
+          <div class="rdesc"><em>Suaramu yang lembut dan penuh empati merupakan salah satu hal yang paling aku kagumi.</em></div>
+        </div>
+        <div class="rc reveal d3">
+          <div class="rnum">03</div>
+          <div class="rtitle">Ketulusan dan kebaikan</div>
+          <div class="rdesc"><em>Ketulusan dan kebaikanmu membuatku merasa sangat beruntung bisa mengenalmu.</em></div>
+        </div>
+        <div class="rc reveal d4">
+          <div class="rnum">04</div>
+          <div class="rtitle">Dan segalanya</div>
+          <div class="rdesc"><em>Aku sayang kamu karena kamu adalah kamu — penuh keunikan, kebaikan, dan keindahan yang tidak bisa dijelaskan dengan kata-kata biasa.</em></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="orn" aria-hidden="true">
+    <div class="ol"></div><div class="od"></div><div class="ol"></div>
+  </div>
+
+  <!-- ════════════════════════════════════
+       LOVE LETTER
+  ════════════════════════════════════ -->
+  <section id="letter">
+    <div class="sw letter-sw">
+      <p class="tag reveal" style="justify-content:center">Dari hati</p>
+      <h2 class="sh reveal d1" style="text-align:center">Surat untuk<br>Nadira</h2>
+      <div class="lframe reveal d2">
+        <p class="lto">Untuk · Nadira Azzahra ·</p>
+        <div class="lbody">
+          <p>Nadira,</p>
+          <p>
+            Aku nggak pinter merangkai kata. Tapi kali ini aku mau coba —
+            karena kamu layak dapat lebih dari sekadar "selamat ulang tahun" yang biasa.
+          </p>
+          <p>
+            Beberapa bulan ini berlalu cepat. Tapi anehnya, aku nggak bisa bayangin
+            kalau bulan-bulan itu dilewatin tanpa kamu. Kamu masuk ke hidup aku dengan
+            cara yang nggak pernah aku antisipasi — dan sekarang, aku nggak mau balik
+            ke versi hidup yang sebelumnya.
+          </p>
+          <p>
+            Aku suka senyum kamu. Bukan yang dipaksa, tapi yang tiba-tiba muncul waktu
+            kamu ketawa karena sesuatu yang lucu. Yang bikin matamu ikut senyum. Yang
+            tanpa sadar bikin aku ikut senyum juga, bahkan kadang tanpa tahu kenapa.
+          </p>
+          <p>
+            Aku suka cara kamu perhatiin orang — termasuk aku. Hal-hal kecil yang kamu
+            inget, pertanyaan yang kamu tanya di saat yang tepat, cara kamu ada tanpa
+            harus diminta. Itu bukan hal yang semua orang bisa lakuin, Dira. Tapi kamu
+            lakuin itu dengan mudah, kayak itu udah jadi bagian dari siapa kamu.
+          </p>
+          <p>
+            Dan di hari-hari yang berat — kamu ada. Nggak dengan solusi, nggak dengan
+            kata-kata besar. Tapi cukup dengan ada. Dan ternyata itu yang paling aku butuhin.
+          </p>
+          <p>
+            Kamu unik dengan cara yang susah aku jelasin. Kamu punya dunia sendiri di
+            dalam kepala kamu — dan aku bersyukur kamu mau ngajak aku sebentar masuk ke dalamnya.
+          </p>
+          <p>
+            <span class="hl">Selamat ulang tahun, Nadira Azzahra.</span><br>
+            Semoga tahun ini jadi tahun yang paling baik buat kamu — penuh hal-hal yang
+            kamu impiin, orang-orang yang kamu sayangi, dan momen-momen yang layak kamu kenang.
+          </p>
+          <p>
+            Dan aku? Aku mau terus ada di sini. Nemenin setiap langkahnya, kalau kamu mau.
+          </p>
+        </div>
+        <div class="lsig">— dengan cinta, selalu 🤍</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════
+       CLOSING
+  ════════════════════════════════════ -->
+  <section id="closing">
+    <p class="ctag reveal">happy birthday</p>
+    <h2 class="cbig reveal d1">I love you,<br><em>Nadira.</em></h2>
+    <div class="chearts reveal d2" aria-hidden="true">
+      <span class="ch">♡</span>
+      <span class="ch">♡</span>
+      <span class="ch">♡</span>
+    </div>
+  </section>
+
+  <script src="script.js"></script>
+</body>
+</html>

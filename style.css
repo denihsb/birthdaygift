@@ -1,0 +1,1070 @@
+/* ═══════════════════════════════════════════════════════════
+   NADIRA — style.css
+   Sections:
+   1.  Tokens & Reset
+   2.  Scrollbar
+   3.  Scroll Progress Bar
+   4.  Custom Cursor          ← hidden on touch devices
+   5.  Grain Overlay          ← disabled on mobile / reduced-motion
+   6.  Bokeh Canvas
+   7.  Intro Screen
+   8.  Hero
+   9.  Music Button
+   10. Shared Section Utilities
+   11. Opening Quote
+   12. Ornament Divider
+   13. Timeline
+   14. Gallery — horizontal drag
+   15. Reasons Grid
+   16. Love Letter
+   17. Closing
+   18. Reduced-Motion overrides  ← NEW
+   19. Mobile (≤ 600 px)
+   20. Mid-range mobile (601–900 px)
+═══════════════════════════════════════════════════════════ */
+
+
+/* ─────────────────────────────────────
+   1. TOKENS & RESET
+───────────────────────────────────── */
+:root {
+  --gold:       #c9a96e;
+  --gold-dim:   rgba(201, 169, 110, 0.35);
+  --gold-glow:  rgba(201, 169, 110, 0.10);
+  --cream:      #f0e8d8;
+  --cream-dim:  rgba(240, 232, 216, 0.65);
+  --dark:       #080705;
+  --dark-2:     #110f0c;
+  --dark-3:     #1c1812;
+  --muted:      rgba(212, 201, 184, 0.50);
+
+  /* Transition easing reused everywhere */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  /* Prevent tap highlight flash on Android */
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: auto;
+  /* Prevent font-size inflation on orientation change (iOS/Android) */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  background: var(--dark);
+  color: var(--cream-dim);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  overflow-x: hidden;
+  /* Cursor hidden only on pointer (mouse) devices — see section 4 */
+}
+
+/* Smooth momentum scroll on iOS Safari */
+main, section { -webkit-overflow-scrolling: touch; }
+
+
+/* ─────────────────────────────────────
+   2. SCROLLBAR
+───────────────────────────────────── */
+::-webkit-scrollbar          { width: 2px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: var(--gold-dim); border-radius: 2px; }
+
+
+/* ─────────────────────────────────────
+   3. SCROLL PROGRESS BAR
+───────────────────────────────────── */
+#bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 1px;
+  width: 0%;
+  background: linear-gradient(90deg, transparent, var(--gold), var(--gold-dim));
+  z-index: 9000;
+  /* Use transform instead of width for GPU compositing */
+  transform-origin: left center;
+  will-change: width;
+}
+
+
+/* ─────────────────────────────────────
+   4. CUSTOM CURSOR
+   Only shown on true pointer (mouse) devices.
+   On touch/stylus we hide both elements.
+───────────────────────────────────── */
+
+/* Default: hidden. JS adds .has-cursor to <body> on first mousemove */
+#cdot,
+#cring {
+  display: none;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+
+body.has-cursor {
+  cursor: none;
+}
+
+body.has-cursor #cdot {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--gold);
+  border-radius: 50%;
+  z-index: 9999;
+  will-change: left, top;
+}
+
+body.has-cursor #cring {
+  display: block;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 50%;
+  z-index: 9998;
+  will-change: left, top;
+  transition:
+    width       0.35s ease,
+    height      0.35s ease,
+    border-color 0.35s ease;
+}
+
+body.has-cursor.hover-big #cring {
+  width: 54px;
+  height: 54px;
+  border-color: var(--gold);
+}
+
+
+/* ─────────────────────────────────────
+   5. GRAIN OVERLAY
+   Disabled on touch screens (battery + perf).
+   Also disabled via prefers-reduced-motion.
+───────────────────────────────────── */
+#grain {
+  display: none; /* Hidden by default, enabled for pointer devices in section 18 */
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9950;
+  opacity: 0.25;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)' opacity='.05'/%3E%3C/svg%3E");
+  mix-blend-mode: soft-light;
+  animation: grain 0.09s steps(1) infinite;
+}
+
+@keyframes grain {
+  0%   { transform: translate(  0,   0); }
+  25%  { transform: translate(-2px,  1px); }
+  50%  { transform: translate( 2px, -1px); }
+  75%  { transform: translate(-1px,  2px); }
+}
+
+/* Enable grain only on real pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  #grain { display: block; }
+}
+
+
+/* ─────────────────────────────────────
+   6. BOKEH CANVAS
+───────────────────────────────────── */
+#bokeh {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+  /* Tell the browser this is a composited layer */
+  will-change: transform;
+}
+
+
+/* ─────────────────────────────────────
+   7. INTRO SCREEN
+───────────────────────────────────── */
+#intro {
+  position: fixed;
+  inset: 0;
+  background: var(--dark);
+  z-index: 8000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.6rem;
+}
+
+.intro-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+.ibar {
+  flex: 1;
+  background: var(--dark-3);
+  transform-origin: top;
+  /* GPU-accelerated */
+  will-change: transform;
+}
+
+#ilogo {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1rem, 2.5vw, 1.6rem);
+  color: var(--gold);
+  letter-spacing: 0.14em;
+  opacity: 0;
+}
+
+#inum {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(5rem, 15vw, 11rem);
+  font-weight: 300;
+  color: var(--cream);
+  line-height: 1;
+  opacity: 0;
+}
+
+#iline {
+  width: 0;
+  height: 1px;
+  background: var(--gold-dim);
+  opacity: 0;
+}
+
+#isub {
+  font-size: 0.62rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0;
+}
+
+
+/* ─────────────────────────────────────
+   8. HERO
+───────────────────────────────────── */
+#hero {
+  height: 100svh; /* svh = safe viewport height, respects Android chrome bar */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  /* Parallax uses transform — isolate as its own layer */
+  will-change: transform, opacity;
+}
+
+.hero-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 65% 50% at 50% 55%, rgba(201,169,110,0.07) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 60% at 30% 20%, rgba(201,169,110,0.03) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.eyebrow {
+  font-size: 0.62rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 1.2s var(--ease-out-expo),
+              transform 1.2s var(--ease-out-expo);
+}
+
+.hname {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(3.8rem, 12vw, 10rem);
+  line-height: 0.95;
+  text-align: center;
+  margin: 1.2rem 0 0.5rem;
+}
+
+.lw {
+  overflow: hidden;
+  display: block;
+}
+
+.li {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 1.4s var(--ease-out-expo);
+}
+
+.gl .li {
+  background: linear-gradient(135deg, #e8d5a3, #c9a96e 50%, #a07840);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  transition-delay: 0.15s;
+}
+
+.hsub {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(0.88rem, 2vw, 1.2rem);
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 0 1.5rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 1.2s var(--ease-out-expo) 0.6s,
+              transform 1.2s var(--ease-out-expo) 0.6s;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  opacity: 0;
+  transition: opacity 1s ease 2.6s;
+}
+
+.scroll-hint span {
+  font-size: 0.58rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.sline {
+  width: 1px;
+  height: 44px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: spulse 2.2s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes spulse {
+  0%, 100% { opacity: 0.3; transform: scaleY(1);    }
+  50%       { opacity: 1;   transform: scaleY(1.15); }
+}
+
+/* Trigger hero animations once intro is done */
+body.loaded .eyebrow     { opacity: 1; transform: none; }
+body.loaded .li          { transform: none; }
+body.loaded .hsub        { opacity: 1; transform: none; }
+body.loaded .scroll-hint { opacity: 1; }
+
+
+/* ─────────────────────────────────────
+   9. MUSIC BUTTON
+───────────────────────────────────── */
+#mbtn {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  /* Minimum 44×44 tap target (WCAG 2.5.5) */
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--gold-dim);
+  border-radius: 50%;
+  background: rgba(8, 7, 5, 0.65);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer; /* real cursor for touch */
+  z-index: 7000;
+  transition: border-color 0.3s, background 0.3s;
+  /* Make sure it's always touchable */
+  touch-action: manipulation;
+}
+
+#mbtn:hover,
+#mbtn:focus-visible {
+  border-color: var(--gold);
+  background: rgba(201, 169, 110, 0.10);
+  outline: none;
+}
+
+.mbars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.mbar {
+  width: 2.5px;
+  background: var(--gold);
+  border-radius: 1px;
+  animation: mba 0.8s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.mbar:nth-child(1) { height: 5px;  animation-delay: 0.00s; }
+.mbar:nth-child(2) { height: 13px; animation-delay: 0.12s; }
+.mbar:nth-child(3) { height: 8px;  animation-delay: 0.25s; }
+.mbar:nth-child(4) { height: 11px; animation-delay: 0.08s; }
+
+#mbtn.paused .mbar { animation-play-state: paused; }
+
+@keyframes mba {
+  from { transform: scaleY(0.25); }
+  to   { transform: scaleY(1);    }
+}
+
+
+/* ─────────────────────────────────────
+   10. SHARED SECTION UTILITIES
+───────────────────────────────────── */
+.sw {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 9rem 2.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.45em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.3rem;
+}
+
+.tag::before {
+  content: '';
+  width: 26px;
+  height: 1px;
+  background: var(--gold-dim);
+}
+
+.sh {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(2rem, 5vw, 3.6rem);
+  color: var(--cream);
+  line-height: 1.12;
+  margin-bottom: 3.5rem;
+}
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity   0.85s var(--ease-out-expo),
+    transform 0.85s var(--ease-out-expo);
+}
+
+.reveal.in { opacity: 1; transform: none; }
+
+.d1 { transition-delay: 0.10s; }
+.d2 { transition-delay: 0.22s; }
+.d3 { transition-delay: 0.34s; }
+.d4 { transition-delay: 0.48s; }
+
+
+/* ─────────────────────────────────────
+   11. OPENING QUOTE
+───────────────────────────────────── */
+#opening .sw {
+  text-align: center;
+  padding-top: 5rem;
+}
+
+.qm {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 5.5rem;
+  line-height: 0.45;
+  color: var(--gold-dim);
+  display: block;
+  margin-bottom: 1.5rem;
+}
+
+.qt {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.3vw, 1.5rem);
+  line-height: 2.1;
+  color: rgba(240, 232, 216, 0.70);
+  max-width: 570px;
+  margin: 0 auto;
+}
+
+
+/* ─────────────────────────────────────
+   12. ORNAMENT DIVIDER
+───────────────────────────────────── */
+.orn {
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  max-width: 220px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.ol {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to var(--d, right), transparent, var(--gold-dim));
+}
+
+.ol:last-child { --d: left; }
+
+.od {
+  width: 5px;
+  height: 5px;
+  background: var(--gold);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+
+/* ─────────────────────────────────────
+   13. TIMELINE
+───────────────────────────────────── */
+#timeline .sw { padding-top: 5rem; }
+
+.tll {
+  position: relative;
+  padding-left: 2px;
+}
+
+.tll::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom,
+    var(--gold),
+    var(--gold-dim) 50%,
+    rgba(201, 169, 110, 0.08));
+}
+
+.ti {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 0 1.5rem;
+  padding-bottom: 4.5rem;
+  opacity: 0;
+  transform: translateX(-14px);
+  transition:
+    opacity   0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+}
+
+.ti.in { opacity: 1; transform: none; }
+
+.tm {
+  grid-row: span 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 3px;
+}
+
+.td {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--dark);
+  flex-shrink: 0;
+  position: relative;
+  transition: box-shadow 0.35s;
+}
+
+.td::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--gold);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+/* hover effect — pointer only */
+@media (hover: hover) {
+  .ti:hover .td     { box-shadow: 0 0 10px var(--gold-dim); }
+  .ti:hover .ttitle { color: var(--gold); }
+}
+
+.tdate {
+  font-size: 0.6rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 0.45rem;
+}
+
+.ttitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--cream);
+  margin-bottom: 0.5rem;
+  transition: color 0.3s;
+}
+
+.tdesc {
+  font-size: 0.86rem;
+  line-height: 1.9;
+  color: var(--muted);
+  max-width: 500px;
+}
+
+.tphoto {
+  grid-column: 2;
+  margin-top: 1.3rem;
+  width: 100%;
+  max-width: 430px;
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(201, 169, 110, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: rgba(201, 169, 110, 0.02);
+  overflow: hidden;
+  position: relative;
+  transition: border-color 0.4s, background 0.4s;
+}
+
+.tphoto::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(201,169,110,0.03) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .tphoto:hover {
+    border-color: rgba(201, 169, 110, 0.35);
+    background: rgba(201, 169, 110, 0.05);
+  }
+}
+
+/* When you swap placeholder for real media */
+.tphoto img,
+.tphoto video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tpi {
+  font-size: 1.6rem;
+  opacity: 0.25;
+}
+
+.tpl {
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-dim);
+}
+
+
+/* ─────────────────────────────────────
+   14. GALLERY — horizontal drag
+───────────────────────────────────── */
+#gallery { overflow: hidden; }
+
+#gallery .sw { padding-bottom: 2rem; }
+
+.gtwrap {
+  overflow: hidden;
+  padding: 0 2.5rem 4rem;
+  /* Tell browser this element handles its own horizontal panning */
+  touch-action: pan-x;
+  cursor: grab;
+  position: relative;
+  z-index: 1;
+  -webkit-overflow-scrolling: touch;
+}
+
+.gtwrap:active { cursor: grabbing; }
+
+.gt {
+  display: flex;
+  gap: 14px;
+  width: max-content;
+  /* Transform-based translation is GPU-composited */
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gc {
+  flex-shrink: 0;
+  border: 1px solid rgba(201, 169, 110, 0.14);
+  overflow: hidden;
+  position: relative;
+  background: rgba(201, 169, 110, 0.02);
+  transition: border-color 0.4s, transform 0.4s;
+}
+
+@media (hover: hover) {
+  .gc:hover {
+    border-color: rgba(201, 169, 110, 0.32);
+    transform: translateY(-4px);
+  }
+}
+
+.gc:nth-child(odd)  { width: 280px; aspect-ratio: 3 / 4; }
+.gc:nth-child(even) { width: 360px; aspect-ratio: 4 / 3; align-self: center; }
+
+.gci {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  color: var(--gold-dim);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+.gci img,
+.gci video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.gi { font-size: 1.8rem; opacity: 0.25; }
+
+.ghint {
+  text-align: center;
+  font-size: 0.62rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 0 2.5rem 5rem;
+  position: relative;
+  z-index: 1;
+}
+
+
+/* ─────────────────────────────────────
+   15. REASONS GRID
+───────────────────────────────────── */
+#reasons .sw { padding-bottom: 5rem; }
+
+.rg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5px;
+}
+
+.rc {
+  padding: 2.2rem 1.8rem;
+  border: 1px solid rgba(201, 169, 110, 0.10);
+  background: linear-gradient(135deg, rgba(201,169,110,0.025) 0%, transparent 100%);
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.4s, background 0.4s;
+}
+
+.rc::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  left: -40px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,169,110,0.08), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.5s;
+}
+
+@media (hover: hover) {
+  .rc:hover::before { opacity: 1; }
+  .rc:hover {
+    border-color: rgba(201, 169, 110, 0.28);
+    background: linear-gradient(135deg, rgba(201,169,110,0.055) 0%, transparent 100%);
+  }
+}
+
+.rnum {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3rem;
+  font-weight: 300;
+  color: rgba(201, 169, 110, 0.16);
+  line-height: 1;
+  margin-bottom: 0.9rem;
+}
+
+.rtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.2rem;
+  font-style: italic;
+  color: var(--cream);
+  margin-bottom: 0.55rem;
+}
+
+.rdesc {
+  font-size: 0.82rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+
+
+/* ─────────────────────────────────────
+   16. LOVE LETTER
+───────────────────────────────────── */
+.letter-sw {
+  max-width: 680px;
+  text-align: center;
+}
+
+.lframe {
+  border: 1px solid rgba(201, 169, 110, 0.18);
+  padding: 3.5rem 3rem;
+  position: relative;
+  background: linear-gradient(155deg, rgba(201,169,110,0.03) 0%, transparent 55%);
+}
+
+.lframe::before,
+.lframe::after {
+  content: '';
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border-color: var(--gold);
+  border-style: solid;
+}
+
+.lframe::before { top: -1px;    left: -1px;  border-width: 1px 0 0 1px; }
+.lframe::after  { bottom: -1px; right: -1px; border-width: 0 1px 1px 0; }
+
+.lto {
+  font-size: 0.62rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+}
+
+.lbody {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(1.05rem, 2.2vw, 1.3rem);
+  line-height: 2.2;
+  color: rgba(240, 232, 216, 0.72);
+  text-align: left;
+}
+
+.lbody p { margin-bottom: 1.4rem; }
+
+.hl {
+  color: var(--gold);
+  font-style: normal;
+  font-weight: 400;
+}
+
+.lsig {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.55rem;
+  font-style: italic;
+  color: var(--gold);
+  margin-top: 2.5rem;
+}
+
+
+/* ─────────────────────────────────────
+   17. CLOSING
+───────────────────────────────────── */
+#closing {
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  padding: 2rem;
+}
+
+#closing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(201,169,110,0.07) 0%, transparent 65%);
+  pointer-events: none;
+}
+
+.ctag {
+  font-size: 0.62rem;
+  letter-spacing: 0.5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 2rem;
+}
+
+.cbig {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(3rem, 9vw, 8rem);
+  line-height: 1.05;
+  color: var(--cream);
+}
+
+.cbig em {
+  display: block;
+  background: linear-gradient(135deg, #e8d5a3, #c9a96e);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.chearts {
+  margin-top: 3rem;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: center;
+}
+
+.ch {
+  color: var(--gold);
+  animation: hb 3s ease-in-out infinite;
+  will-change: transform;
+}
+
+.ch:nth-child(1) { font-size: 0.7rem;  opacity: 0.45; animation-delay: 0.00s; }
+.ch:nth-child(2) { font-size: 1.3rem;               animation-delay: 0.35s; }
+.ch:nth-child(3) { font-size: 0.7rem;  opacity: 0.45; animation-delay: 0.70s; }
+
+@keyframes hb {
+  0%, 100% { transform: scale(1);    }
+  40%       { transform: scale(1.28); }
+  55%       { transform: scale(1.10); }
+}
+
+
+/* ─────────────────────────────────────
+   18. REDUCED-MOTION OVERRIDES
+   Respects user OS-level accessibility setting.
+   Disables all non-essential animations.
+───────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  /* Kill all transitions and animations */
+  *,
+  *::before,
+  *::after {
+    animation-duration:   0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration:  0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Force elements visible immediately */
+  .reveal,
+  .eyebrow,
+  .li,
+  .hsub,
+  .scroll-hint,
+  .ti {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  /* Hide grain and bokeh — purely decorative */
+  #grain  { display: none !important; }
+  #bokeh  { display: none !important; }
+
+  /* Skip intro — just remove it */
+  #intro  { display: none !important; }
+
+  body.loaded .li { transform: none !important; }
+}
+
+
+/* ─────────────────────────────────────
+   19. MOBILE — max 600px
+───────────────────────────────────── */
+@media (max-width: 600px) {
+  .sw     { padding: 4.5rem 1.4rem; }
+  .lframe { padding: 2.2rem 1.4rem; }
+
+  /* Timeline: tighter grid */
+  .ti { grid-template-columns: 32px 1fr; gap: 0 0.9rem; }
+  .tphoto { max-width: 100%; }
+
+  /* Gallery: smaller cards */
+  .gc:nth-child(odd)  { width: 200px; }
+  .gc:nth-child(even) { width: 260px; }
+  .gtwrap { padding: 0 1.4rem 3rem; }
+
+  /* Reasons: single column */
+  .rg { grid-template-columns: 1fr; }
+
+  /* Letter */
+  .lbody { font-size: 1.05rem; line-height: 2; }
+
+  /* Music btn: bottom-left on mobile so it doesn't clash with OS gestures */
+  #mbtn { right: 1.2rem; bottom: 1.5rem; }
+
+  /* Hero name */
+  .hname { font-size: clamp(3.2rem, 16vw, 5rem); }
+}
+
+
+/* ─────────────────────────────────────
+   20. MID TABLET — 601–900px
+───────────────────────────────────── */
+@media (min-width: 601px) and (max-width: 900px) {
+  .sw { padding: 6rem 2rem; }
+
+  .gc:nth-child(odd)  { width: 240px; }
+  .gc:nth-child(even) { width: 310px; }
+
+  .rg { grid-template-columns: repeat(2, 1fr); }
+}
